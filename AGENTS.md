@@ -24,6 +24,8 @@ Set `GEMINI_API_KEY` in the server environment or in an ignored `apps/web/.env.l
 
 ### Implementation status
 
+- Antideploy uses the root Dockerfile to install headless Chromium and build Next.js. The container starts the web app on `PORT` and keeps the demo target and worker on private loopback ports. `APP_URL` authorizes verification requests from the deployed workspace. The worker still runs only the fixed checkout plan. Configure the optional `GEMINI_API_KEY` as a server-side Antideploy secret.
+
 - The checkout fixture has a three-step plan. Its worker accepts a local trigger and runs the fixed checkout sequence against the local fixture. Public PRs use static analysis and can export read-only route checks. The worker takes no URL or checks from public PRs or model output.
 - The shared contract uses nullable risk and revisions, explicit fixture provenance and line side. The worker streams numbered events over a same-origin Next.js POST. It captures a post-action JPEG and sends a terminal state for completed or interrupted runs. The view uses the supplied graph layout and visual status system, with lightweight CSS motion.
 - `npm test` verified route and line mapping and exercised both checkout variants in real Chromium. `npm run build` produced the production app with webpack after Turbopack hit a Windows junction restriction. A browser test on that production app selected the fixture, ran live verification, observed both error cards and the final frame, and downloaded the spec. Playwright then ran the downloaded file. It failed with the coupon HTTP 500 and the null-subtotal exception on the buggy fixture and passed on the clean control.
