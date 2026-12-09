@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import type { FormEvent } from "react";
 import {
   Activity, ArrowDownToLine, ArrowRight, Braces, Check, ChevronRight, CircleAlert, Clipboard, Code2,
@@ -173,8 +174,8 @@ export default function Workspace() {
       {error && <div className="message error" role="alert"><CircleAlert size={18} />{error}</div>}
       {!analysis ? <section className="welcome">
         <div className="welcome-mark"><GitBranch size={32} /></div>
-        <h1>Prove your PR<br />before you merge.</h1>
-        <p>Trace changes to affected routes, review the diff, and watch the checkout demo run in Chromium.</p>
+        <h1>See what your pull<br />request affects.</h1>
+        <p>Paste a public GitHub pull request to see which pages may be affected, or try the checkout demo to watch a browser check catch a bug.</p>
         {busy ? <div className="loading" role="status"><LoaderCircle className="spin" size={18} /> Reading patches and tracing imports…</div> :
           <div className="preset-grid" aria-label="Demo presets">
             {presets.map((preset, index) => {
@@ -185,6 +186,10 @@ export default function Workspace() {
               </button>;
             })}
           </div>}
+        <nav className="welcome-tools" aria-label="Privacy and security tools">
+          <Link href="/promptwall"><ShieldCheck size={16} />Review prompts and PR security</Link>
+          <Link href="/cloakshot"><Braces size={16} />Redact text and screenshots</Link>
+        </nav>
       </section> : <>
         <div className="workspace-head">
           <div><div className="provenance"><GitPullRequest size={15} />{analysis.prMeta.repo}{analysis.prMeta.number !== null && " #" + analysis.prMeta.number}</div>

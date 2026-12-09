@@ -5,11 +5,51 @@ import { createDemoServer } from "../apps/demo-target/server.ts";
 import { demoPlan, fixture } from "../apps/demo-target/fixture.ts";
 import { runCheckout } from "../apps/qa-worker/runner.ts";
 import { graph, pagePath } from "../apps/web/lib/importGraph.ts";
-import { inspectPull } from "../apps/web/lib/github.ts";
+import { inspectPull, inspectRepository } from "../apps/web/lib/github.ts";
 import { audit, patchLines } from "../apps/web/lib/llm.ts";
 import { planSchema } from "../apps/web/lib/types.ts";
 import { spec, verdict } from "../apps/web/lib/exports.ts";
 import type { RunnerSSEEvent } from "../apps/web/lib/types.ts";
+import { redact, restore } from "../apps/web/lib/private-text.ts";
+import { reviewChanges, reviewPrompt, reviewSources } from "../apps/web/lib/security-review.ts";
+
+test("CloakShot keeps repeat placeholders stable and restores only known values", () => {
+  const input = "[EMAIL_1] contact dev@example.test; again dev@example.test";
+  const result = redact(input);
+  assert.equal(result.text, "[EMAIL_1] contact [EMAIL_2]; again [EMAIL_2]");
+  assert.equal(result.values.size, 1);
+  assert.equal(restore(result.text, result.values), input);
+  assert.equal(restore("[EMAIL_88]", result.values), "[EMAIL_88]");
+});
+
+test("PromptWall flags added code with line provenance and hardens prompt wording", () => {
+  const baseline = reviewPrompt("Summarize the release notes.");
+  assert.equal(baseline.count, 0);
+  assert.equal(reviewPrompt(baseline.hardened).count, 15);
+  const findings = reviewChanges([{ path: "client.ts", status: "modified", additions: 2, deletions: 1,
+    patch: "@@ -4 +4,2 @@\n-const mode = previous;\n+const verifier = { rejectUnauthorized: false };\n+const API_KEY = process.env.API_KEY;" }]);
+  assert.deepEqual(findings.map(({ file, line, title }) => ({ file, line, title })),
+    [{ file: "client.ts", line: 4, title: "TLS validation disabled" }]);
+});
+
+test("repository review reads source at the resolved default-branch revision", async context => {
+  context.mock.method(globalThis, "fetch", async (raw: string) => {
+    const url = new URL(raw);
+    if (url.hostname === "raw.githubusercontent.com") {
+      assert.equal(url.pathname, "/example/store/snapshot/src/client.ts");
+      return new Response("export const mode = true;\nconst options = { rejectUnauthorized: false };");
+    }
+    if (url.pathname.endsWith("/commits/main")) return Response.json({ sha: "snapshot" });
+    if (url.pathname.endsWith("/git/trees/snapshot")) return Response.json({
+      tree: [{ path: "src/client.ts", type: "blob" }, { path: "dist/output.min.js", type: "blob" }],
+    });
+    return Response.json({ private: false, default_branch: "main" });
+  });
+  const snapshot = await inspectRepository("https://github.com/example/store");
+  assert.equal(snapshot.sources.length, 1);
+  assert.equal(snapshot.sha, "snapshot");
+  assert.equal(reviewSources(snapshot.sources)[0]?.line, 2);
+});
 
 test("the shared plan and graph preserve route, revision and selector evidence", () => {
   assert.equal(planSchema.safeParse(demoPlan).success, true);

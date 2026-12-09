@@ -169,6 +169,28 @@ main { min-height: calc(100dvh - 56px); }
   .run-control small { text-align: left; }
   .legend { right: 5px; gap: 4px; }
 }
+.welcome-tools { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 20px; margin-top: 20px; }
+.welcome-tools a, .tool-nav a { display: inline-flex; align-items: center; gap: 7px; color: #1f568e; font-size: 14px; font-weight: 600; text-underline-offset: 3px; }
+.tool-page { max-width: 1120px; margin: 0 auto; padding: 26px 20px 50px; }
+.tool-nav { display: flex; gap: 20px; }
+.tool-heading { margin: 34px 0 22px; color: #223756; }
+.tool-heading h1 { font-size: clamp(32px, 6vw, 54px); }
+.tool-heading p { margin-top: 3px; color: var(--text-secondary); }
+.tool-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
+.tool-panel { min-width: 0; display: flex; flex-direction: column; gap: 10px; padding: 19px; border-radius: var(--radius-panel); background: white; border: 1px solid var(--border-subtle); box-shadow: var(--shadow-card); }
+.tool-panel h2 { display: flex; align-items: center; gap: 7px; }
+.tool-panel label { font-weight: 650; font-size: 13px; }
+.tool-panel textarea, .tool-panel input:not([type=file]) { width: 100%; padding: 9px 10px; border: 1px solid var(--border-strong); border-radius: 9px; background: #f8fafd; color: #223756; font: inherit; }
+.tool-panel textarea { resize: vertical; font: 13px/1.55 ui-monospace, monospace; }
+.tool-panel button { align-self: flex-start; }
+.tool-form { display: grid; gap: 8px; justify-items: start; }
+.tool-findings { padding: 0; margin: 0; display: grid; gap: 7px; list-style: none; }
+.tool-findings li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 9px; border: 1px solid var(--border-subtle); border-radius: 9px; padding: 8px 10px; font-size: 13px; }
+.tool-findings li p { grid-column: 1 / -1; color: var(--text-secondary); }
+.tool-findings code { max-width: 210px; overflow-wrap: anywhere; }
+.tool-drop { display: grid; place-items: center; min-height: 110px; border: 1px dashed #7096c1; border-radius: 12px; background: #f0f6ff; color: #214e7d; cursor: pointer; }
+.tool-panel canvas { width: 100%; height: auto; touch-action: none; cursor: crosshair; }
+@media (max-width: 720px) { .tool-columns { grid-template-columns: minmax(0, 1fr); } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }

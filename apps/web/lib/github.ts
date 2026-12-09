@@ -28,6 +28,13 @@ export function parsePreview(input: string) {
   return url.origin;
 }
 
+export function parseRepository(input: string) {
+  const url = new URL(input);
+  const found = /^\/([A-Za-z0-9-]+)\/([A-Za-z0-9_.-]+)\/?$/.exec(url.pathname);
+  if (url.origin !== "https://github.com" || url.username || url.password || !found) throw new Error("Invalid GitHub repository URL.");
+  return (found[1] + "/" + found[2]).toLowerCase();
+}
+
 function inferredPreview(text: string) {
   for (const candidate of text.match(/https:\/\/[^\s<>"')\]]+/gi) ?? []) {
     try {
@@ -81,6 +88,30 @@ async function readText(repo: string, sha: string, file: string) {
   } finally {
     await reader.cancel().catch(() => {});
   }
+}
+
+export async function inspectRepository(input: string) {
+  const repo = parseRepository(input);
+  const endpoint = "/repos/" + repo;
+  const metadata: { private: boolean; default_branch: string } = await (await github(endpoint)).json();
+  if (metadata.private) throw new Error("Use a public repository.");
+  const { sha }: { sha: string } = await (await github(endpoint + "/commits/" + encodeURIComponent(metadata.default_branch))).json();
+  const snapshot: { tree: { path: string; type: string; size?: number }[]; truncated: boolean } =
+    await (await github(endpoint + "/git/trees/" + encodeURIComponent(sha) + "?recursive=1")).json();
+  const candidates = snapshot.tree.filter(entry => entry.type === "blob" && isSource(entry.path) &&
+    !/\.min\.|(?:^|\/)(dist|node_modules|vendor|build)\//.test(entry.path));
+  const selected = candidates.filter(entry => (entry.size ?? 0) <= 128_000).slice(0, 40);
+  const sources: { path: string; text: string }[] = [];
+  for (let index = 0; index < selected.length; index += 8) {
+    const batch = await Promise.allSettled(selected.slice(index, index + 8).map(async entry => ({
+      path: entry.path, text: await readText(repo, sha, entry.path),
+    })));
+    for (const result of batch) if (result.status === "fulfilled") sources.push(result.value);
+  }
+  const coverage = ["The default branch scan covers at most 40 JavaScript and TypeScript files."];
+  if (snapshot.truncated) coverage.push("GitHub truncated the source tree.");
+  if (sources.length < candidates.length) coverage.push((candidates.length - sources.length) + " eligible source files were skipped or could not be read.");
+  return { repo, sha, sources, coverage };
 }
 
 export async function inspectPull(input: string): Promise<Analysis> {
