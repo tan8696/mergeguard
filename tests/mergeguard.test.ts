@@ -6,6 +6,7 @@ import { demoPlan, fixture } from "../apps/demo-target/fixture.ts";
 import { runCheckout } from "../apps/qa-worker/runner.ts";
 import { graph, pagePath } from "../apps/web/lib/importGraph.ts";
 import { inspectPull, inspectRepository } from "../apps/web/lib/github.ts";
+import { POST as analyzeRequest } from "../apps/web/app/api/analyze-pr/route.ts";
 import { audit, patchLines } from "../apps/web/lib/llm.ts";
 import { planSchema } from "../apps/web/lib/types.ts";
 import { spec, verdict } from "../apps/web/lib/exports.ts";
@@ -49,6 +50,49 @@ test("repository review reads source at the resolved default-branch revision", a
   assert.equal(snapshot.sources.length, 1);
   assert.equal(snapshot.sha, "snapshot");
   assert.equal(reviewSources(snapshot.sources)[0]?.line, 2);
+});
+
+test("GitLab MR review checks pinned revisions and discovers an affected Next.js route", async context => {
+  const base = "a".repeat(40);
+  const head = "b".repeat(40);
+  const mr = "/api/v4/projects/group%2Fsubgroup%2Fstore/merge_requests/6";
+  context.mock.method(globalThis, "fetch", async (raw: string) => {
+    const url = new URL(raw);
+    assert.equal(url.origin, "https://gitlab.com");
+    if (url.pathname === mr) return Response.json({
+      title: "Update cart", author: { username: "reviewer" }, source_project_id: 54, changes_count: "1",
+      diff_refs: { base_sha: base, head_sha: head },
+    });
+    if (url.pathname === mr + "/diffs") return Response.json([
+      { old_path: "lib/cart.ts", new_path: "lib/cart.ts", diff: "@@ -1 +1 @@\n-export const total = 0;\n+export const total = 1;" },
+    ]);
+    if (url.pathname.endsWith("/repository/tree")) {
+      assert.equal(url.searchParams.get("ref"), base);
+      return Response.json(["app/checkout/page.tsx", "lib/cart.ts"].map(path => ({ path, type: "blob" })));
+    }
+    if (url.pathname === "/api/v4/projects/54/repository/files/lib%2Fcart.ts/raw") {
+      assert.equal(url.searchParams.get("ref"), head);
+      return new Response("export const total = 1;");
+    }
+    if (url.pathname.endsWith("app%2Fcheckout%2Fpage.tsx/raw")) {
+      assert.equal(url.searchParams.get("ref"), base);
+      return new Response('import { total } from "../../lib/cart"; export default function Checkout() { return total; }');
+    }
+    throw new Error("Unexpected GitLab request");
+  });
+  const link = "https://gitlab.com/group/subgroup/store/-/merge_requests/6";
+  const response = await analyzeRequest(new Request("http://localhost/api/analyze-pr", {
+    method: "POST", body: JSON.stringify({ prUrl: link }),
+  }));
+  assert.equal(response.status, 200);
+  const result = await response.json();
+  assert.equal(result.source, "gitlab");
+  assert.deepEqual(result.revisions, { base, head });
+  assert.equal(result.prMeta.url, link);
+  assert.equal(result.files[0].additions, 1);
+  assert.equal(result.files[0].deletions, 1);
+  assert.ok(result.nodes.some((node: { id: string }) => node.id === "route:/checkout"));
+  assert.equal(result.qaPlan[0].route, "/checkout");
 });
 
 test("the shared plan and graph preserve route, revision and selector evidence", () => {

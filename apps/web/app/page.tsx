@@ -16,7 +16,7 @@ import type { Analysis, NodeStatus, RunnerSSEEvent } from "../lib/types.ts";
 const tabs = [{ label: "Audit", icon: FileCode2 }, { label: "Live runner", icon: Activity }, { label: "Export", icon: Code2 }] as const;
 type Tab = typeof tabs[number]["label"];
 const tools = [
-  { id: "review", label: "PR Review", icon: GitPullRequest },
+  { id: "review", label: "PR / MR Review", icon: GitPullRequest },
   { id: "promptwall", label: "PromptWall", icon: ShieldCheck },
   { id: "cloakshot", label: "CloakShot", icon: LockKeyhole },
 ] as const;
@@ -178,20 +178,20 @@ export default function Workspace() {
     </header>
     <main>
       <div hidden={tool !== "review"}>
-      <form className="review-command" onSubmit={analyze} aria-label="Analyze a pull request">
-        <label className="field pr-field"><GitPullRequest size={16} /><input ref={pullInput} aria-label="GitHub PR URL"
-          placeholder="GitHub pull request URL" required type="url" value={prUrl} onChange={event => setPrUrl(event.target.value)} /><kbd>Ctrl K</kbd></label>
+      <form className="review-command" onSubmit={analyze} aria-label="Analyze a pull or merge request">
+        <label className="field pr-field"><GitPullRequest size={16} /><input ref={pullInput} aria-label="GitHub PR or GitLab MR URL"
+          placeholder="GitHub PR or GitLab MR URL" required type="url" value={prUrl} onChange={event => setPrUrl(event.target.value)} /><kbd>Ctrl K</kbd></label>
         <label className="field"><Link2 size={16} /><input aria-label="Preview URL" placeholder="Preview URL (optional)" type="url" value={preview}
           disabled={busy} onChange={event => { setPreview(event.target.value); resetRun(); }} /></label>
         <button className="button primary" type="submit" disabled={busy}>{busy ? <LoaderCircle className="spin" size={16} /> : <ScanLine size={16} />}
-          {busy ? "Analyzing" : "Analyze PR"}</button>
+          {busy ? "Analyzing" : "Analyze changes"}</button>
       </form>
       {error && <div className="message error" role="alert"><CircleAlert size={18} />{error}</div>}
       {!analysis ? <div className="review-home">
         <section className="review-start">
           <div className="hero-copy">
-            <h1>Pull request review</h1>
-            <p>Enter a public GitHub pull request above to map the affected routes, review findings, and export a Playwright check.</p>
+            <h1>Pull and merge request review</h1>
+            <p>Enter a public GitHub pull request or GitLab.com merge request to map affected routes, review findings, and export a Playwright check.</p>
             <div className="hero-actions">
               <button className="button landing-primary" type="button" onClick={() => choosePreset("checkout")} disabled={busy}><Play size={16} />Try the checkout demo</button>
             </div>
@@ -223,7 +223,7 @@ export default function Workspace() {
         </section>
       </div> : <>
         <div className="workspace-head">
-          <div><div className="provenance"><GitPullRequest size={15} />{analysis.prMeta.repo}{analysis.prMeta.number !== null && " #" + analysis.prMeta.number}</div>
+          <div><div className="provenance"><GitPullRequest size={15} />{analysis.prMeta.repo}{analysis.prMeta.number !== null && (analysis.source === "gitlab" ? " !" : " #") + analysis.prMeta.number}</div>
             <h1>{analysis.prMeta.title}</h1>
             {analysis.preview && <small className="muted">{analysis.source === "fixture" ? "Demo target" : "Preview candidate"} · {analysis.preview}</small>}
           </div>
@@ -298,7 +298,7 @@ export default function Workspace() {
               </>}
               {tab === "Export" && <>
                 <h2>Review artifacts</h2>
-                <div className="export-actions"><button className="button primary" type="button" onClick={copy}><Clipboard size={15} />Copy PR review</button>
+                <div className="export-actions"><button className="button primary" type="button" onClick={copy}><Clipboard size={15} />Copy {analysis.source === "gitlab" ? "MR" : "PR"} review</button>
                   <button type="button" className="button secondary" disabled={!analysis.qaPlan.length} onClick={download}><ArrowDownToLine size={15} />Download .spec.ts</button></div>
                 <p aria-live="polite" className="muted">{copyStatus}</p>
                 <h3>GitHub Markdown</h3><pre className="code">{review(analysis, events)}</pre>

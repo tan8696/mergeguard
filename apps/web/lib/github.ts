@@ -1,6 +1,6 @@
-import { posix as path } from "node:path";
-import type { Analysis, ChangedFile } from "./types.ts";
-import { graph, isSource } from "./importGraph.ts";
+import type { Analysis } from "./types.ts";
+import { isSource } from "./importGraph.ts";
+import { analyzeSnapshot, readBoundedSource } from "./change-snapshot.ts";
 
 type Pull = {
   title: string; body: string | null; user: { login: string }; changed_files: number;
@@ -59,35 +59,12 @@ async function github(endpoint: string) {
   return response;
 }
 
-function distance(a: string, b: string) {
-  const left = path.dirname(a).split("/");
-  const right = path.dirname(b).split("/");
-  let common = 0;
-  while (common < Math.min(left.length, right.length) && left[common] === right[common]) common++;
-  return left.length + right.length - 2 * common;
-}
-
 async function readText(repo: string, sha: string, file: string) {
   const response = await fetch("https://raw.githubusercontent.com/" + repo + "/" + encodeURIComponent(sha) +
     "/" + file.split("/").map(encodeURIComponent).join("/"), {
     cache: "no-store", redirect: "error", signal: AbortSignal.timeout(6500),
   });
-  if (!response.ok || !response.body) throw new Error("Public source unavailable");
-  const reader = response.body.getReader();
-  const decoder = new TextDecoder();
-  let size = 0;
-  let content = "";
-  try {
-    for (;;) {
-      const chunk = await reader.read();
-      if (chunk.done) return content + decoder.decode();
-      size += chunk.value.byteLength;
-      if (size > 128_000) throw new Error("Source exceeded the scan limit");
-      content += decoder.decode(chunk.value, { stream: true });
-    }
-  } finally {
-    await reader.cancel().catch(() => {});
-  }
+  return readBoundedSource(response);
 }
 
 export async function inspectRepository(input: string) {
@@ -138,56 +115,17 @@ export async function inspectPull(input: string): Promise<Analysis> {
   const rawFiles = listed.flat();
   if (tree.truncated) coverage.push("GitHub truncated the repository tree.");
   if (rawFiles.length !== pr.changed_files) coverage.push("GitHub returned an incomplete changed-file list.");
-  const files: ChangedFile[] = rawFiles.filter(file => !/(^|\/)(package-lock\.json|pnpm-lock\.yaml|yarn\.lock|bun\.lockb?)$|\.min\.[^/]+$|\.(?:svg|png|jpe?g|gif|webp|ico|avif|mp[34]|zip|pdf|woff2?|ttf)$/i.test(file.filename))
-    .filter(file => file.patch || isSource(file.filename))
-    .map(file => ({ path: file.filename, previousPath: file.previous_filename, status: file.status,
-      additions: file.additions, deletions: file.deletions, patch: file.patch }));
-  if (files.some(file => !file.patch && file.additions + file.deletions)) coverage.push("Some source files lack diff hunks.");
-  const sizes = new Map(tree.tree.filter(entry => entry.type === "blob").map(entry => [entry.path, entry.size ?? 0]));
-  const paths = new Set(sizes.keys());
-  const changed = new Set(rawFiles.map(file => file.filename));
-  for (const file of rawFiles) {
-    if (file.previous_filename) paths.delete(file.previous_filename);
-    if (file.status === "removed") paths.delete(file.filename);
-    else paths.add(file.filename);
-  }
-  const ranked = [...paths].filter(file => isSource(file) && /^(app|src|pages|components|lib)\//.test(file))
-    .map(file => ({ file, distance: files.reduce((min, item) => Math.min(min, distance(file, item.previousPath ?? item.path)), Infinity) }))
-    .sort((a, b) => Number(changed.has(b.file)) - Number(changed.has(a.file)) || a.distance - b.distance || a.file.localeCompare(b.file));
-  if (ranked.length > 40) coverage.push("Reverse imports were scanned in the 40 closest source files.");
-  if ([...paths].some(file => isSource(file) && !/^(app|src|pages|components|lib)\//.test(file))) {
-    coverage.push("Some source files were outside the scanned directories.");
-  }
-  const candidates = files.length ? ranked.slice(0, 40) : [];
   const headRepo = pr.head.repo && !pr.head.repo.private ? pr.head.repo.full_name : null;
-  const read = (file: string) => {
-    const fromHead = changed.has(file);
+  const changedFiles = rawFiles.map(file => ({ path: file.filename, previousPath: file.previous_filename,
+    status: file.status, additions: file.additions, deletions: file.deletions, patch: file.patch }));
+  const { skipped, ...snapshot } = await analyzeSnapshot(changedFiles, tree.tree, coverage, (file, fromHead) => {
     if (fromHead && !headRepo) return Promise.reject(new Error("Head repository unavailable"));
     return readText(fromHead ? headRepo! : repo, fromHead ? pr.head.sha : pr.base.sha, file);
-  };
-  const sources = new Map<string, string>();
-  let skipped = 0;
-  for (let offset = 0; offset < candidates.length; offset += 8) {
-    await Promise.all(candidates.slice(offset, offset + 8).map(async ({ file }) => {
-      if ((sizes.get(file) ?? 0) > 128_000) { skipped++; return; }
-      try {
-        sources.set(file, await read(file));
-      } catch { skipped++; }
-    }));
-  }
-  if (skipped) coverage.push(skipped + " candidate source files could not be scanned.");
-  const configFile = ["tsconfig.json", "jsconfig.json"].find(file => paths.has(file));
-  const config = configFile ? await read(configFile).catch(() => {
-    coverage.push("The import alias configuration was unavailable.");
-    return undefined;
-  }) : undefined;
-  const result = graph(files, paths, sources, config);
-  if (result.nodes.some(node => node.template)) coverage.push("Dynamic routes require a concrete parameter before testing.");
-  if (!result.nodes.some(node => node.kind === "route")) coverage.push("No supported impacted route was resolved.");
+  });
   const analysis: Analysis = {
     prMeta: { title: pr.title, author: pr.user.login, repo, number, url: "https://github.com/" + repo + "/pull/" + number },
     revisions: { base: pr.base.sha, head: pr.head.sha }, source: "github",
-    files, changedCount: pr.changed_files, excludedCount: rawFiles.length - files.length, ...result,
+    ...snapshot, changedCount: pr.changed_files,
     coverage, preview, riskScore: null, auditSource: "unavailable", verdictSummary: "AI audit unavailable.", findings: [], qaPlan: [],
   };
   if (!skipped) {

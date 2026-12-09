@@ -222,7 +222,8 @@ main { min-height: calc(100dvh - 56px); }
 }
 @media (max-width: 530px) {
   .app-tools { width: 100%; }
-  .app-tools button { flex: 1; justify-content: center; }
+  .app-tools button { flex: 1; justify-content: center; min-width: 0; padding-inline: 5px; gap: 4px; white-space: normal; }
+  .app-tools button svg { flex-shrink: 0; width: 15px; height: 15px; }
   .review-command .pr-field { flex-basis: 100%; }
   .hero-example { padding: 12px; }
   .example-node { padding: 7px; }

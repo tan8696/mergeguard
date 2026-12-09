@@ -18,7 +18,7 @@ On the local home page, the PR form, demo presets, and both security and privacy
 
 | Tool | Input and result |
 | --- | --- |
-| **PR Review** | Paste a public GitHub PR URL. MergeGuard compares the supplied revisions, traces reverse imports to supported routes and renders the impact graph. When Gemini is configured, it adds an advisory risk score and findings validated against changed lines. |
+| **PR / MR Review** | Paste a public GitHub PR or GitLab.com MR URL. MergeGuard traces reverse imports from the compared revisions to supported routes and renders the impact graph. When Gemini is configured, it adds an advisory risk score and findings validated against changed lines. |
 | **PromptWall** | Open `/promptwall` locally, paste a system prompt, and compare coverage across 15 safeguards before and after the hardening draft. Enter a public GitHub repository or PR URL for a static security review with file and line references. |
 | **CloakShot** | Open `/cloakshot` locally, paste a sample log or drop a screenshot. Copy sanitized text with reversible placeholders, restore known placeholders in a pasted reply, or download a masked PNG. Text, OCR and the placeholder map stay in the browser. |
 
@@ -57,4 +57,5 @@ Run `npm test` for automated checks and `npm run build` for the production build
 
 - Live browser verification exercises the bundled checkout fixture. Arbitrary deployed PR previews remain outside the live runner’s scope.
 - GitHub review covers public repositories and PRs. Repository security scans sample up to 40 JavaScript and TypeScript files. Findings are review candidates and the app reports scan limits.
+- GitLab review supports public GitLab.com merge requests. It reports API limits and offers the same Markdown review and eligible Playwright navigation exports.
 - PromptWall measures safeguard wording. CloakShot’s English OCR and secret detectors can miss content, so inspect masks before sharing.

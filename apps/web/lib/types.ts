@@ -66,7 +66,7 @@ export type Finding = z.infer<typeof findingSchema>;
 export interface Analysis {
   prMeta: { title: string; author: string; repo: string; number: number | null; url?: string };
   revisions: { base: string; head: string } | null;
-  source: "github" | "fixture";
+  source: "github" | "gitlab" | "fixture";
   fixture?: "checkout" | "auth" | "props";
   riskScore: number | null;
   verdictSummary: string;
