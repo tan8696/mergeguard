@@ -17,9 +17,12 @@ import type { Analysis, NodeStatus, RunnerSSEEvent } from "../lib/types.ts";
 const tabs = [{ label: "Audit", icon: FileCode2 }, { label: "Live runner", icon: Activity }, { label: "Export", icon: Code2 }] as const;
 type Tab = typeof tabs[number]["label"];
 const tools = [
-  { id: "review", label: "PR / MR Review", icon: GitPullRequest },
-  { id: "promptwall", label: "PromptWall", icon: ShieldCheck },
-  { id: "cloakshot", label: "CloakShot", icon: LockKeyhole },
+  { id: "review", label: "PR / MR Review", icon: GitPullRequest,
+    description: "Review a public GitHub PR or GitLab.com MR. See affected routes, inspect diff findings, and export Markdown or a Playwright check." },
+  { id: "promptwall", label: "PromptWall", icon: ShieldCheck,
+    description: "Check a system prompt for 15 safeguards and draft improvements, or scan public GitHub code for common security risks." },
+  { id: "cloakshot", label: "CloakShot", icon: LockKeyhole,
+    description: "Redact secrets from text and screenshots in your browser. Restore known placeholders in pasted replies or download a masked PNG." },
 ] as const;
 type Tool = typeof tools[number]["id"];
 
@@ -192,7 +195,7 @@ export default function Workspace() {
         <section className="review-start">
           <div className="hero-copy">
             <h1>Pull and merge request review</h1>
-            <p>Enter a public GitHub pull request or GitLab.com merge request to map affected routes, review findings, and export a Playwright check.</p>
+            <p>Try the bundled checkout demo to see a browser capture a failure and export a regression test.</p>
             <div className="hero-actions">
               <button className="button landing-primary" type="button" onClick={() => choosePreset("checkout")} disabled={busy}><Play size={16} />Try the checkout demo</button>
             </div>
@@ -210,8 +213,25 @@ export default function Workspace() {
           </figure>
         </section>
 
+        <section className="review-examples" aria-labelledby="tools-heading">
+          <h2 id="tools-heading">Choose a tool</h2>
+          <div className="preset-grid tool-card-grid">
+            {tools.map(({ id, label, description, icon: Icon }, index) =>
+              <button key={id} className="preset" type="button" onClick={() => {
+                if (id === "review") pullInput.current?.focus();
+                else {
+                  setTool(id);
+                  requestAnimationFrame(() => document.getElementById(id === "promptwall" ? "policy-prompt" : "original-text")?.focus());
+                }
+              }}>
+                <span className={"preset-icon" + (index === 1 ? " preset-auth" : index === 2 ? " preset-props" : "")}><Icon size={19} /></span>
+                <span><strong>{label}</strong><small>{description}</small></span><ArrowRight className="preset-arrow" size={17} />
+              </button>)}
+          </div>
+        </section>
+
         <section className="review-examples" aria-labelledby="demos-heading">
-          <h2 id="demos-heading">Sample pull requests</h2>
+          <h2 id="demos-heading">Demo scenarios</h2>
           <div className="preset-grid">
             {presets.map((preset, index) => {
               const Icon = [Play, ShieldCheck, Braces][index];
@@ -221,6 +241,7 @@ export default function Workspace() {
               </button>;
             })}
           </div>
+          <a className="demo-pr-link" href="https://github.com/tan8696/mergeguard/pull/3">View the checkout demo’s GitHub pull request <ArrowRight size={14} /></a>
         </section>
       </div> : <>
         <div className="workspace-head">

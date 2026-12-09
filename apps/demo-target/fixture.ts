@@ -8,9 +8,9 @@ export const demoPlan: QAPlanStep[] = [
 ];
 
 export const presets = [
-  { id: "checkout", title: "Checkout crash", detail: "Live checkout · local fixture" },
-  { id: "auth", title: "Session banner change", detail: "Static analysis · local fixture" },
-  { id: "props", title: "UI prop mismatch", detail: "Static analysis · local fixture" },
+  { id: "checkout", title: "Checkout crash", detail: "Run Chromium on the bundled checkout to capture an HTTP 500 and JavaScript error." },
+  { id: "auth", title: "Session banner change", detail: "Trace how a missing user name could break the account banner in this static example." },
+  { id: "props", title: "UI prop mismatch", detail: "Trace how a changed product title helper could make the catalog display a number." },
 ] as const;
 
 export function fixture(id: Analysis["fixture"]): Analysis {

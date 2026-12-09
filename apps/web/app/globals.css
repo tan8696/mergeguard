@@ -211,6 +211,8 @@ main { min-height: calc(100dvh - 56px); }
 .example-export span { margin-left: auto; }
 .review-examples { margin-top: 24px; }
 .review-examples h2 { margin-bottom: 10px; color: #203352; }
+.tool-card-grid .preset { align-items: flex-start; }
+.demo-pr-link { display: inline-flex; align-items: center; gap: 6px; margin-top: 12px; color: #1f568e; font-size: 13px; font-weight: 600; text-underline-offset: 3px; }
 .standalone-tools { width: min(calc(100% - 40px), 1080px); margin: 24px auto 0; }
 @media (max-width: 740px) {
   .review-start { grid-template-columns: 1fr; }
