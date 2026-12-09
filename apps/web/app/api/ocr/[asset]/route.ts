@@ -1,6 +1,8 @@
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 
+export const runtime = "nodejs";
+
 const assets = {
   "worker.min.js": "tesseract.js/dist/worker.min.js",
   "tesseract-core-lstm.wasm.js": "tesseract.js-core/tesseract-core-lstm.wasm.js",

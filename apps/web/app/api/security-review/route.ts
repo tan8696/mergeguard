@@ -1,6 +1,9 @@
 import { inspectPull, inspectRepository, parsePull, parseRepository } from "../../../lib/github.ts";
 import { reviewChanges, reviewSources } from "../../../lib/security-review.ts";
 
+export const runtime = "nodejs";
+export const maxDuration = 60;
+
 export async function POST(request: Request) {
   const payload = await request.json().catch(() => null);
   const url = typeof payload?.url === "string" ? payload.url.trim() : "";

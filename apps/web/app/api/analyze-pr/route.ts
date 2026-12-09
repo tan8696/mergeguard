@@ -3,6 +3,9 @@ import { inspectPull, parsePreview, parsePull } from "../../../lib/github.ts";
 import { inspectMergeRequest, parseMergeRequest } from "../../../lib/gitlab.ts";
 import { audit } from "../../../lib/llm.ts";
 
+export const runtime = "nodejs";
+export const maxDuration = 60;
+
 const input = z.object({ prUrl: z.string().trim().min(1).max(500), preview: z.string().trim().max(1000).optional() });
 
 export async function POST(request: Request) {

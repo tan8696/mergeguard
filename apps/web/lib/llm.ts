@@ -52,7 +52,7 @@ export async function audit(analysis: Analysis): Promise<Analysis> {
         systemInstruction: { parts: [{ text: instructions }] },
         contents: [{ role: "user", parts: [{ text: input }] }],
         generationConfig: { responseMimeType: "application/json", responseJsonSchema: schema,
-          maxOutputTokens: 3000, thinkingConfig: { thinkingLevel: "minimal" } },
+          maxOutputTokens: 3000, ...(model.startsWith("gemini-3") ? { thinkingConfig: { thinkingLevel: "minimal" } } : {}) },
       } : {
         model, max_completion_tokens: 1800,
         response_format: { type: "json_schema", json_schema: { name: "mergeguard_audit", strict: true, schema } },
