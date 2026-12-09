@@ -1,21 +1,29 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
 import type { FormEvent } from "react";
 import {
   Activity, ArrowDownToLine, ArrowRight, Braces, Check, ChevronRight, CircleAlert, Clipboard, Code2,
-  FileCode2, GitBranch, GitPullRequest, Globe2, Link2, LoaderCircle, Play, ScanLine, ShieldCheck,
+  FileCode2, GitBranch, GitPullRequest, Globe2, Link2, LoaderCircle, LockKeyhole, Play, ScanLine, ShieldCheck,
 } from "lucide-react";
 import { demoOrigin, fixture, presets } from "../../demo-target/fixture.ts";
 import BlastGraph from "../components/graph/BlastGraph.tsx";
+import PromptWall from "../components/PromptWall.tsx";
+import CloakShot from "../components/CloakShot.tsx";
 import { review, spec, verdict } from "../lib/exports.ts";
 import type { Analysis, NodeStatus, RunnerSSEEvent } from "../lib/types.ts";
 
 const tabs = [{ label: "Audit", icon: FileCode2 }, { label: "Live runner", icon: Activity }, { label: "Export", icon: Code2 }] as const;
 type Tab = typeof tabs[number]["label"];
+const tools = [
+  { id: "review", label: "PR Review", icon: GitPullRequest },
+  { id: "promptwall", label: "PromptWall", icon: ShieldCheck },
+  { id: "cloakshot", label: "CloakShot", icon: LockKeyhole },
+] as const;
+type Tool = typeof tools[number]["id"];
 
 export default function Workspace() {
+  const [tool, setTool] = useState<Tool>("review");
   const [prUrl, setPrUrl] = useState("");
   const [preview, setPreview] = useState("");
   const [analysis, setAnalysis] = useState<Analysis | null>(null);
@@ -34,7 +42,8 @@ export default function Workspace() {
     const shortcuts = (event: KeyboardEvent) => {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
-        pullInput.current?.focus();
+        setTool("review");
+        requestAnimationFrame(() => pullInput.current?.focus());
       }
       if (event.key === "Escape") setSelected(null);
     };
@@ -157,11 +166,19 @@ export default function Workspace() {
   }
 
   return <>
-    <header className="command">
+    <header className="command app-command">
       <button type="button" className="brand" aria-label="MergeGuard home" onClick={() => {
-        resetRun(); setBusy(false); setAnalysis(null); setPrUrl(""); setPreview(""); setSelected(null);
+        setTool("review"); resetRun(); setBusy(false); setAnalysis(null); setPrUrl(""); setPreview(""); setSelected(null);
       }}><span className="brand-icon"><ShieldCheck size={21} /></span>Merge<span>Guard</span></button>
-      <form onSubmit={analyze} aria-label="Analyze a pull request">
+      <nav className="app-tools" aria-label="Workspace tools">
+        {tools.map(({ id, label, icon: Icon }) => <button key={id} type="button" aria-pressed={tool === id} onClick={() => setTool(id)}>
+          <Icon size={17} />{label}
+        </button>)}
+      </nav>
+    </header>
+    <main>
+      <div hidden={tool !== "review"}>
+      <form className="review-command" onSubmit={analyze} aria-label="Analyze a pull request">
         <label className="field pr-field"><GitPullRequest size={16} /><input ref={pullInput} aria-label="GitHub PR URL"
           placeholder="GitHub pull request URL" required type="url" value={prUrl} onChange={event => setPrUrl(event.target.value)} /><kbd>Ctrl K</kbd></label>
         <label className="field"><Link2 size={16} /><input aria-label="Preview URL" placeholder="Preview URL (optional)" type="url" value={preview}
@@ -169,28 +186,42 @@ export default function Workspace() {
         <button className="button primary" type="submit" disabled={busy}>{busy ? <LoaderCircle className="spin" size={16} /> : <ScanLine size={16} />}
           {busy ? "Analyzing" : "Analyze PR"}</button>
       </form>
-    </header>
-    <main>
       {error && <div className="message error" role="alert"><CircleAlert size={18} />{error}</div>}
-      {!analysis ? <section className="welcome">
-        <div className="welcome-mark"><GitBranch size={32} /></div>
-        <h1>See what your pull<br />request affects.</h1>
-        <p>Paste a public GitHub pull request to see which pages may be affected, or try the checkout demo to watch a browser check catch a bug.</p>
-        {busy ? <div className="loading" role="status"><LoaderCircle className="spin" size={18} /> Reading patches and tracing imports…</div> :
-          <div className="preset-grid" aria-label="Demo presets">
+      {!analysis ? <div className="review-home">
+        <section className="review-start">
+          <div className="hero-copy">
+            <h1>Pull request review</h1>
+            <p>Enter a public GitHub pull request above to map the affected routes, review findings, and export a Playwright check.</p>
+            <div className="hero-actions">
+              <button className="button landing-primary" type="button" onClick={() => choosePreset("checkout")} disabled={busy}><Play size={16} />Try the checkout demo</button>
+            </div>
+            {busy && <div className="loading" role="status"><LoaderCircle className="spin" size={18} /> Reading patches and tracing imports…</div>}
+          </div>
+          <figure className="hero-example">
+            <figcaption><GitBranch size={16} /> Checkout demo preview</figcaption>
+            <div className="example-graph">
+              <div className="example-node"><FileCode2 size={17} /><span><strong>cart.ts</strong><small>Changed file</small></span></div>
+              <ArrowRight size={19} className="example-arrow" />
+              <div className="example-node"><Globe2 size={17} /><span><strong>/checkout</strong><small>Affected page</small></span></div>
+            </div>
+            <div className="example-evidence"><CircleAlert size={19} /><span><strong>Checkout failure</strong><code>POST /api/apply-coupon · 500</code></span></div>
+            <div className="example-export"><FileCode2 size={15} /><code>mergeguard.spec.ts</code><span>Regression test</span></div>
+          </figure>
+        </section>
+
+        <section className="review-examples" aria-labelledby="demos-heading">
+          <h2 id="demos-heading">Sample pull requests</h2>
+          <div className="preset-grid">
             {presets.map((preset, index) => {
               const Icon = [Play, ShieldCheck, Braces][index];
-              return <button type="button" className="preset" key={preset.id} onClick={() => choosePreset(preset.id)}>
-                <span className={"preset-icon preset-" + preset.id}><Icon size={21} /></span>
-                <strong>{preset.title}</strong><small>{preset.detail}</small><ArrowRight className="preset-arrow" size={17} />
+              return <button type="button" className="preset" key={preset.id} disabled={busy} onClick={() => choosePreset(preset.id)}>
+                <span className={"preset-icon preset-" + preset.id}><Icon size={19} /></span>
+                <span><strong>{preset.title}</strong><small>{preset.detail}</small></span><ArrowRight className="preset-arrow" size={17} />
               </button>;
             })}
-          </div>}
-        <nav className="welcome-tools" aria-label="Privacy and security tools">
-          <Link href="/promptwall"><ShieldCheck size={16} />Review prompts and PR security</Link>
-          <Link href="/cloakshot"><Braces size={16} />Redact text and screenshots</Link>
-        </nav>
-      </section> : <>
+          </div>
+        </section>
+      </div> : <>
         <div className="workspace-head">
           <div><div className="provenance"><GitPullRequest size={15} />{analysis.prMeta.repo}{analysis.prMeta.number !== null && " #" + analysis.prMeta.number}</div>
             <h1>{analysis.prMeta.title}</h1>
@@ -277,6 +308,13 @@ export default function Workspace() {
           </aside>
         </div>
       </>}
+      </div>
+      <div hidden={tool !== "promptwall" && (tool !== "review" || analysis !== null)}>
+        <PromptWall embedded={tool === "review"} />
+      </div>
+      <div hidden={tool !== "cloakshot" && (tool !== "review" || analysis !== null)}>
+        <CloakShot embedded={tool === "review"} />
+      </div>
     </main>
   </>;
 }
