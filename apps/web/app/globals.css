@@ -44,7 +44,7 @@ code, kbd, pre { font-family: "JetBrains Mono", ui-monospace, Consolas, monospac
 .command { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 36px; min-height: 56px; padding: 8px clamp(14px, 3vw, 50px); border-bottom: 1px solid var(--border-subtle); background: var(--bg-glass); backdrop-filter: blur(20px) saturate(180%); }
 .brand { display: inline-flex; align-items: center; padding: 0; color: #17253e; font-size: 20px; font-weight: 800; letter-spacing: -.065em; border: 0; background: transparent; }
 .brand > span:last-child { color: #0063c7; }
-.brand-icon { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 11px; margin-right: 8px; background: #0764d4; color: white; box-shadow: 0 3px 8px #1255b236; }
+.brand-icon { display: block; flex-shrink: 0; border-radius: 9px; margin-right: 8px; box-shadow: 0 3px 8px #1255b236; }
 .field { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; padding: 0 10px; color: var(--text-tertiary); border: 1px solid var(--border-subtle); border-radius: var(--radius-control); background: #fff; }
 .pr-field { flex: 1.4; }
 .field svg { flex-shrink: 0; }

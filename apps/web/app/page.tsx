@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import type { FormEvent } from "react";
 import {
   Activity, ArrowDownToLine, ArrowRight, Braces, Check, ChevronRight, CircleAlert, Clipboard, Code2,
@@ -169,7 +170,7 @@ export default function Workspace() {
     <header className="command app-command">
       <button type="button" className="brand" aria-label="MergeGuard home" onClick={() => {
         setTool("review"); resetRun(); setBusy(false); setAnalysis(null); setPrUrl(""); setPreview(""); setSelected(null);
-      }}><span className="brand-icon"><ShieldCheck size={21} /></span>Merge<span>Guard</span></button>
+      }}><Image className="brand-icon" src="/mergeguard.svg" alt="" width={34} height={34} />Merge<span>Guard</span></button>
       <nav className="app-tools" aria-label="Workspace tools">
         {tools.map(({ id, label, icon: Icon }) => <button key={id} type="button" aria-pressed={tool === id} onClick={() => setTool(id)}>
           <Icon size={17} />{label}

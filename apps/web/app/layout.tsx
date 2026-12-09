@@ -5,6 +5,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "MergeGuard — Pull request verification",
   description: "Trace what a pull request changes and verify affected routes.",
+  icons: { icon: { url: "/mergeguard.svg", type: "image/svg+xml" } },
 };
 
 export default function Layout({ children }: Readonly<{ children: React.ReactNode }>) {
