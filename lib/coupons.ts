@@ -1,1 +1,1 @@
-export const emptyCouponStatus = 422;
+export const emptyCouponStatus = 500;
