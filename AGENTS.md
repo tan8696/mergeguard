@@ -24,6 +24,8 @@ Set `GEMINI_API_KEY` in the server environment or in an ignored `apps/web/.env.l
 
 ### Implementation status
 
+- The landing workspace shows the PR form, demo presets, PromptWall and CloakShot together. The workspace navigation focuses on one tool at a time. Review, prompt and redaction state stays in browser memory when switching tools. The existing direct tool URLs still work.
+
 - PromptWall at `/promptwall` checks 15 safeguard statements in a pasted prompt and drafts hardening language locally. Its score measures wording coverage. Its GitHub review checks changed PR lines or up to 40 files from a public repository’s pinned default-branch snapshot for possible credentials and common unsafe coding patterns. Results cite file and line and omit matched values.
 - CloakShot at `/cloakshot` redacts common credentials, emails and structured IDs locally, reuses placeholders within one input and restores known placeholders in pasted replies. It runs English OCR in the browser using same-origin worker and model assets, then renders opaque masks to a downloadable PNG. Inspect the preview and manually cover any missed areas. Clipboard sharing and restoration are user-triggered.
 

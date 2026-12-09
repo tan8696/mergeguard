@@ -14,6 +14,8 @@
 
 ## What to try
 
+On the local home page, the PR form, demo presets, and both security and privacy tools are visible in one workspace. Use the top navigation to focus on one tool.
+
 | Tool | Input and result |
 | --- | --- |
 | **PR Review** | Paste a public GitHub PR URL. MergeGuard compares the supplied revisions, traces reverse imports to supported routes and renders the impact graph. When Gemini is configured, it adds an advisory risk score and findings validated against changed lines. |
