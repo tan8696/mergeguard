@@ -1,0 +1,20 @@
+export const runtime = "nodejs";
+
+export async function POST(request: Request) {
+  const origin = request.headers.get("origin");
+  const host = request.headers.get("host");
+  if (!host || !/^(?:127\.0\.0\.1|localhost):3000$/.test(host) || origin !== "http://" + host) {
+    return new Response("Local requests only.", { status: 403 });
+  }
+  try {
+    const runner = await fetch("http://127.0.0.1:4000/verify-stream", {
+      method: "POST", signal: request.signal, cache: "no-store",
+    });
+    return new Response(runner.body, {
+      status: runner.status,
+      headers: { "Content-Type": runner.headers.get("content-type") ?? "text/plain", "Cache-Control": "no-store" },
+    });
+  } catch {
+    return new Response("Start the local verification worker with npm run worker.", { status: 503 });
+  }
+}
