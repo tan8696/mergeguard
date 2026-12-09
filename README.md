@@ -2,19 +2,19 @@
 
 **See which routes a pull request affects, verify a checkout failure in a real browser, and take the regression test with you.**
 
-[Open the hosted demo](https://mergeguard.antideploy.app) · [Run locally](#run-locally) · [Implementation guide](AGENTS.md)
+[Open MergeGuard on Vercel](https://tan8696-mergeguard.vercel.app/) · [Judge demo PR](https://github.com/tan8696/mergeguard/pull/3) · [Run locally](#run-locally)
 
-> The hosted build includes PR Review and the checkout demo. Run this repository locally to try PromptWall and CloakShot. If the hosted site is unavailable, the same checkout demo runs locally.
+> The Vercel app includes PR / MR Review, PromptWall, and CloakShot. The live checkout demo requires a running Chromium worker. Use the local setup below to run the full judge walkthrough.
 
 ## Two-minute walkthrough
 
-1. Open the demo and choose **Checkout crash**. Follow the changed TypeScript files to the affected `/checkout` route in the graph.
+1. Open **Try a demo** and choose **Checkout crash**. Follow the changed TypeScript files to the affected `/checkout` route in the graph.
 2. Click **Run live verification**. Chromium runs the fixture’s checkout sequence and streams screenshots. The browser records a coupon request returning **HTTP 500** and an uncaught **TypeError** when the app formats a null subtotal.
 3. Open **Export** to copy the Markdown review or download `mergeguard.spec.ts`. The exported test was replayed against both versions of the fixture. It fails on the planted regression and passes on the clean checkout.
 
 ## What to try
 
-On the local home page, the PR form, demo presets, and both security and privacy tools are visible in one workspace. Use the top navigation to focus on one tool.
+Use the home page’s review form, tool shortcuts, or demo menu. The top navigation switches between the three tools.
 
 | Tool | Input and result |
 | --- | --- |

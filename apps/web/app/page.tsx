@@ -182,6 +182,10 @@ export default function Workspace() {
     </header>
     <main>
       <div hidden={tool !== "review"}>
+      {!analysis && <header className="review-intro">
+        <h1>Review a pull or merge request</h1>
+        <p>See what changed, which routes may be affected, and what to check next.</p>
+      </header>}
       <form className="review-command" onSubmit={analyze} aria-label="Analyze a pull or merge request">
         <label className="field pr-field"><GitPullRequest size={16} /><input ref={pullInput} aria-label="GitHub PR or GitLab MR URL"
           placeholder="GitHub PR or GitLab MR URL" required type="url" value={prUrl} onChange={event => setPrUrl(event.target.value)} /><kbd>Ctrl K</kbd></label>
@@ -192,29 +196,8 @@ export default function Workspace() {
       </form>
       {error && <div className="message error" role="alert"><CircleAlert size={18} />{error}</div>}
       {!analysis ? <div className="review-home">
-        <section className="review-start">
-          <div className="hero-copy">
-            <h1>Pull and merge request review</h1>
-            <p>Try the bundled checkout demo to see a browser capture a failure and export a regression test.</p>
-            <div className="hero-actions">
-              <button className="button landing-primary" type="button" onClick={() => choosePreset("checkout")} disabled={busy}><Play size={16} />Try the checkout demo</button>
-            </div>
-            {busy && <div className="loading" role="status"><LoaderCircle className="spin" size={18} /> Reading patches and tracing imports…</div>}
-          </div>
-          <figure className="hero-example">
-            <figcaption><GitBranch size={16} /> Checkout demo preview</figcaption>
-            <div className="example-graph">
-              <div className="example-node"><FileCode2 size={17} /><span><strong>cart.ts</strong><small>Changed file</small></span></div>
-              <ArrowRight size={19} className="example-arrow" />
-              <div className="example-node"><Globe2 size={17} /><span><strong>/checkout</strong><small>Affected page</small></span></div>
-            </div>
-            <div className="example-evidence"><CircleAlert size={19} /><span><strong>Checkout failure</strong><code>POST /api/apply-coupon · 500</code></span></div>
-            <div className="example-export"><FileCode2 size={15} /><code>mergeguard.spec.ts</code><span>Regression test</span></div>
-          </figure>
-        </section>
-
-        <section className="review-examples" aria-labelledby="tools-heading">
-          <h2 id="tools-heading">Choose a tool</h2>
+        <section className="review-options" aria-labelledby="tools-heading">
+          <h2 id="tools-heading">Tools</h2>
           <div className="preset-grid tool-card-grid">
             {tools.map(({ id, label, description, icon: Icon }, index) =>
               <button key={id} className="preset" type="button" onClick={() => {
@@ -230,8 +213,8 @@ export default function Workspace() {
           </div>
         </section>
 
-        <section className="review-examples" aria-labelledby="demos-heading">
-          <h2 id="demos-heading">Demo scenarios</h2>
+        <details className="review-demos">
+          <summary>Try a demo</summary>
           <div className="preset-grid">
             {presets.map((preset, index) => {
               const Icon = [Play, ShieldCheck, Braces][index];
@@ -242,7 +225,7 @@ export default function Workspace() {
             })}
           </div>
           <a className="demo-pr-link" href="https://github.com/tan8696/mergeguard/pull/3">View the checkout demo’s GitHub pull request <ArrowRight size={14} /></a>
-        </section>
+        </details>
       </div> : <>
         <div className="workspace-head">
           <div><div className="provenance"><GitPullRequest size={15} />{analysis.prMeta.repo}{analysis.prMeta.number !== null && (analysis.source === "gitlab" ? " !" : " #") + analysis.prMeta.number}</div>
@@ -331,12 +314,8 @@ export default function Workspace() {
         </div>
       </>}
       </div>
-      <div hidden={tool !== "promptwall" && (tool !== "review" || analysis !== null)}>
-        <PromptWall embedded={tool === "review"} />
-      </div>
-      <div hidden={tool !== "cloakshot" && (tool !== "review" || analysis !== null)}>
-        <CloakShot embedded={tool === "review"} />
-      </div>
+      <div hidden={tool !== "promptwall"}><PromptWall /></div>
+      <div hidden={tool !== "cloakshot"}><CloakShot /></div>
     </main>
   </>;
 }

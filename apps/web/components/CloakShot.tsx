@@ -4,8 +4,7 @@ import { useRef, useState } from "react";
 import { Clipboard, Image, LockKeyhole } from "lucide-react";
 import { redact, restore, sensitiveSpans } from "../lib/private-text.ts";
 
-export default function CloakShot({ embedded = false }: { embedded?: boolean }) {
-  const Title = embedded ? "h2" : "h1";
+export default function CloakShot() {
   const [raw, setRaw] = useState("");
   const [result, setResult] = useState<ReturnType<typeof redact>>();
   const [reply, setReply] = useState("");
@@ -76,8 +75,8 @@ export default function CloakShot({ embedded = false }: { embedded?: boolean }) 
     catch { setTextStatus("Clipboard unavailable. Select and copy the sanitized text."); }
   }
 
-  return <section className={"tool-page" + (embedded ? " embedded-tool" : "")}>
-    <header className="tool-heading"><LockKeyhole size={28} /><Title>CloakShot</Title>
+  return <section className="tool-page">
+    <header className="tool-heading"><LockKeyhole size={22} /><h1>CloakShot</h1>
       <p>Redact text and screenshots in your browser before sharing them with an AI tool.</p></header>
     <div className="tool-columns">
       <section className="tool-panel">

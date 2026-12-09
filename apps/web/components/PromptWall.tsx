@@ -7,8 +7,7 @@ import { reviewPrompt } from "../lib/security-review.ts";
 type Scan = { title: string; revision?: string; coverage: string[]; scanned: number; unit: "files" | "patches"; count: number;
   findings: { file: string; line: number; title: string; advice: string }[] };
 
-export default function PromptWall({ embedded = false }: { embedded?: boolean }) {
-  const Title = embedded ? "h2" : "h1";
+export default function PromptWall() {
   const [prompt, setPrompt] = useState("");
   const [result, setResult] = useState<ReturnType<typeof reviewPrompt>>();
   const [url, setUrl] = useState("");
@@ -17,8 +16,8 @@ export default function PromptWall({ embedded = false }: { embedded?: boolean })
   const [copied, setCopied] = useState(false);
   const [busy, setBusy] = useState(false);
 
-  return <section className={"tool-page" + (embedded ? " embedded-tool" : "")}>
-    <header className="tool-heading"><ShieldCheck size={28} /><Title>PromptWall</Title>
+  return <section className="tool-page">
+    <header className="tool-heading"><ShieldCheck size={22} /><h1>PromptWall</h1>
       <p>Review prompt safeguards and check public GitHub code for common security risks.</p></header>
     <div className="tool-columns">
       <section className="tool-panel">
