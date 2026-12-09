@@ -8,7 +8,7 @@
 
 ## Two-minute walkthrough
 
-1. Open **Try a demo** and choose **Checkout crash**. Follow the changed TypeScript files to the affected `/checkout` route in the graph.
+1. Click **Open checkout demo**. Follow the changed TypeScript files to the affected `/checkout` route in the graph.
 2. Click **Run live verification**. Chromium runs the fixture’s checkout sequence and streams screenshots. The browser records a coupon request returning **HTTP 500** and an uncaught **TypeError** when the app formats a null subtotal.
 3. Open **Export** to copy the Markdown review or download `mergeguard.spec.ts`. The exported test was replayed against both versions of the fixture. It fails on the planted regression and passes on the clean checkout.
 

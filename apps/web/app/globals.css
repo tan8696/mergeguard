@@ -179,34 +179,51 @@ main { min-height: calc(100dvh - 56px); }
 .tool-drop { display: grid; place-items: center; min-height: 110px; border: 1px dashed #7096c1; border-radius: 12px; background: #f0f6ff; color: #214e7d; cursor: pointer; }
 .tool-panel canvas { width: 100%; height: auto; touch-action: none; cursor: crosshair; }
 @media (max-width: 720px) { .tool-columns { grid-template-columns: minmax(0, 1fr); } }
-.app-command { justify-content: space-between; background: rgba(255, 255, 255, .92); }
+.app-command { justify-content: space-between; padding-inline: max(22px, calc((100% - 1156px) / 2)); background: rgba(255, 255, 255, .94); }
 .app-tools { display: flex; gap: 4px; }
 .app-tools button { display: inline-flex; align-items: center; gap: 7px; padding: 6px 11px; border: 0; border-radius: 9px; background: transparent; color: #445774; font-size: 13px; font-weight: 650; white-space: nowrap; }
 .app-tools button:hover { color: #134e8c; }
 .app-tools button[aria-pressed="true"] { color: #124981; background: var(--accent-soft); }
-.review-command, .review-home, .review-intro { max-width: 960px; margin: 0 auto; }
+.review-command, .review-home, .landing-hero { max-width: 1200px; margin: 0 auto; }
 .review-command { display: flex; gap: 9px; padding: 18px 22px; }
 .review-home { padding: 0 22px 42px; }
-.review-intro { padding: clamp(28px, 5vw, 58px) 22px 4px; }
-.review-intro h1 { font-size: clamp(27px, 4vw, 40px); line-height: 1.15; }
-.review-intro p { margin-top: 8px; color: var(--text-secondary); }
-.review-options { margin: 15px 0 24px; }
-.review-options h2 { margin-bottom: 8px; font-size: 15px; }
+.landing-hero { display: grid; grid-template-columns: minmax(0, 1.16fr) minmax(0, 1fr); align-items: center; gap: clamp(30px, 6vw, 88px); padding: clamp(42px, 6vw, 86px) 22px 48px; }
+.review-intro h1 { max-width: 580px; color: #13223c; font: 500 clamp(38px, 5.15vw, 76px)/.99 Georgia, serif; letter-spacing: -.065em; text-wrap: balance; }
+.review-intro h1 em { color: #184fa9; font-weight: 400; }
+.review-intro p { max-width: 375px; margin-top: 17px; color: #4f5869; font-size: 15px; }
+.landing-entry .review-command { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; margin-top: 23px; padding: 0; }
+.landing-entry .pr-field { grid-column: 1 / -1; }
+.landing-entry .field input { height: 40px; }
+.checkout-preview { min-width: 0; margin: 0; border: 1px solid #dce4f4; border-radius: 18px; overflow: hidden; background: #fff; box-shadow: 0 12px 28px #1e3e7810; }
+.checkout-preview figcaption { display: flex; align-items: center; gap: 8px; padding: 13px 17px; border-bottom: 1px solid #e4eaf6; color: #354d74; font-size: 13px; font-weight: 650; }
+.checkout-flow { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 11px; min-height: 155px; padding: 20px; background: radial-gradient(#c9d8f3 1px, transparent 1px) 0 0 / 13px 13px, #f0f4fd; }
+.checkout-files { display: grid; gap: 7px; }
+.checkout-files span, .checkout-route { display: flex; align-items: center; gap: 7px; min-width: 0; padding: 9px; border: 1px solid #d8e4f9; border-radius: 8px; background: #fff; color: #284b81; font-size: 12px; white-space: nowrap; }
+.checkout-files svg, .checkout-route svg { flex-shrink: 0; }
+.checkout-files code, .checkout-route code { overflow: hidden; text-overflow: ellipsis; }
+.checkout-route { border-color: #b2c9ee; color: #174a97; font-weight: 700; }
+.checkout-arrow { color: #577cbb; }
+.checkout-open { display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%; padding: 12px 17px; color: #174a97; background: white; border: 0; border-top: 1px solid #e4eaf6; font-size: 13px; font-weight: 700; }
+.checkout-open:hover { background: #f6f9ff; }
+.checkout-open:focus-visible { outline-offset: -3px; }
+.checkout-open span { display: inline-flex; align-items: center; gap: 7px; }
+.review-options { margin-bottom: 24px; }
+.review-options h2 { margin-bottom: 10px; color: #172741; font-size: 18px; }
 .review-demos { border-top: 1px solid var(--border-strong); padding: 12px 0; }
 .review-demos summary { width: fit-content; padding: 4px 0; cursor: pointer; color: #1f568e; font-weight: 650; }
 .review-demos summary:focus-visible { outline: 2px solid var(--accent-primary); outline-offset: 3px; }
 .review-demos .preset-grid { margin-top: 8px; }
-.tool-card-grid { grid-template-columns: 1fr; gap: 0; overflow: hidden; border: 1px solid var(--border-subtle); border-radius: var(--radius-control); }
-.tool-card-grid .preset { border: 0; border-radius: 0; box-shadow: none; }
-.tool-card-grid .preset + .preset { border-top: 1px solid var(--border-subtle); }
-.tool-card-grid .preset:focus-visible { outline-offset: -3px; }
-.tool-card-grid .preset-icon { width: 32px; height: 32px; background: var(--bg-subtle); color: #405675; }
-.tool-card-grid .preset { align-items: flex-start; }
+.tool-card-grid .tool-card { display: grid; align-content: start; gap: 14px; padding: 14px; border-radius: 12px; }
+.tool-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: #5473a6; }
+.tool-card .preset-icon { width: 34px; height: 34px; border-radius: 8px; }
+.tool-card strong { display: block; margin-bottom: 4px; }
+.tool-card small { max-width: 32ch; }
 .demo-pr-link { display: inline-flex; align-items: center; gap: 6px; margin-top: 12px; color: #1f568e; font-size: 13px; font-weight: 600; text-underline-offset: 3px; }
 .standalone-tools { width: min(calc(100% - 40px), 1080px); margin: 24px auto 0; }
 @media (max-width: 740px) {
   .review-command { flex-wrap: wrap; }
-  .review-home, .review-intro { padding-inline: 14px; }
+  .landing-hero { grid-template-columns: 1fr; gap: 26px; padding-bottom: 28px; }
+  .review-home, .landing-hero { padding-inline: 14px; }
   .review-command { padding-inline: 14px; }
   .app-tools button { padding-inline: 8px; }
 }
@@ -215,6 +232,8 @@ main { min-height: calc(100dvh - 56px); }
   .app-tools button { flex: 1; justify-content: center; min-width: 0; padding-inline: 5px; gap: 4px; white-space: normal; }
   .app-tools button svg { flex-shrink: 0; width: 15px; height: 15px; }
   .review-command .pr-field { flex-basis: 100%; }
+  .checkout-flow { min-height: 117px; }
+  .tool-card-grid .tool-card { gap: 9px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }

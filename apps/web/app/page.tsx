@@ -18,11 +18,11 @@ const tabs = [{ label: "Audit", icon: FileCode2 }, { label: "Live runner", icon:
 type Tab = typeof tabs[number]["label"];
 const tools = [
   { id: "review", label: "PR / MR Review", icon: GitPullRequest,
-    description: "Review a public GitHub PR or GitLab.com MR. See affected routes, inspect diff findings, and export Markdown or a Playwright check." },
+    description: "Map affected routes, review diff findings, and export a Playwright check." },
   { id: "promptwall", label: "PromptWall", icon: ShieldCheck,
-    description: "Check a system prompt for 15 safeguards and draft improvements, or scan public GitHub code for common security risks." },
+    description: "Check prompts for 15 safeguards and scan public GitHub code for common risks." },
   { id: "cloakshot", label: "CloakShot", icon: LockKeyhole,
-    description: "Redact secrets from text and screenshots in your browser. Restore known placeholders in pasted replies or download a masked PNG." },
+    description: "Redact text and screenshots in your browser. Restore placeholders or export a masked PNG." },
 ] as const;
 type Tool = typeof tools[number]["id"];
 
@@ -182,9 +182,11 @@ export default function Workspace() {
     </header>
     <main>
       <div hidden={tool !== "review"}>
+      <section className={analysis ? undefined : "landing-hero"} aria-label="Review workspace">
+      <div className={analysis ? undefined : "landing-entry"}>
       {!analysis && <header className="review-intro">
-        <h1>Review a pull or merge request</h1>
-        <p>See what changed, which routes may be affected, and what to check next.</p>
+        <h1>See what your change <em>could break.</em></h1>
+        <p>Analyze a GitHub pull request or GitLab merge request to find affected routes and plan what to test.</p>
       </header>}
       <form className="review-command" onSubmit={analyze} aria-label="Analyze a pull or merge request">
         <label className="field pr-field"><GitPullRequest size={16} /><input ref={pullInput} aria-label="GitHub PR or GitLab MR URL"
@@ -194,27 +196,44 @@ export default function Workspace() {
         <button className="button primary" type="submit" disabled={busy}>{busy ? <LoaderCircle className="spin" size={16} /> : <ScanLine size={16} />}
           {busy ? "Analyzing" : "Analyze changes"}</button>
       </form>
+      </div>
+      {!analysis && <figure className="checkout-preview">
+        <figcaption><GitBranch size={16} /> Checkout demo</figcaption>
+        <div className="checkout-flow">
+          <div className="checkout-files">
+            <span><FileCode2 size={16} /><code>cart.ts</code></span>
+            <span><FileCode2 size={16} /><code>coupons.ts</code></span>
+          </div>
+          <ArrowRight className="checkout-arrow" size={20} aria-hidden="true" />
+          <div className="checkout-route"><Globe2 size={17} /><code>/checkout</code></div>
+        </div>
+        <button type="button" className="checkout-open" disabled={busy} onClick={() => choosePreset("checkout")}>
+          <span><Play size={15} /> Open checkout demo</span><ArrowRight size={16} />
+        </button>
+      </figure>}
+      </section>
       {error && <div className="message error" role="alert"><CircleAlert size={18} />{error}</div>}
       {!analysis ? <div className="review-home">
         <section className="review-options" aria-labelledby="tools-heading">
-          <h2 id="tools-heading">Tools</h2>
+          <h2 id="tools-heading">Workspace tools</h2>
           <div className="preset-grid tool-card-grid">
             {tools.map(({ id, label, description, icon: Icon }, index) =>
-              <button key={id} className="preset" type="button" onClick={() => {
+              <button key={id} className="preset tool-card" type="button" onClick={() => {
                 if (id === "review") pullInput.current?.focus();
                 else {
                   setTool(id);
                   requestAnimationFrame(() => document.getElementById(id === "promptwall" ? "policy-prompt" : "original-text")?.focus());
                 }
               }}>
-                <span className={"preset-icon" + (index === 1 ? " preset-auth" : index === 2 ? " preset-props" : "")}><Icon size={19} /></span>
-                <span><strong>{label}</strong><small>{description}</small></span><ArrowRight className="preset-arrow" size={17} />
+                <span className="tool-card-top"><span className={"preset-icon" + (index === 1 ? " preset-auth" : index === 2 ? " preset-props" : "")}><Icon size={19} /></span>
+                  <ArrowRight size={17} aria-hidden="true" /></span>
+                <span><strong>{label}</strong><small>{description}</small></span>
               </button>)}
           </div>
         </section>
 
         <details className="review-demos">
-          <summary>Try a demo</summary>
+          <summary>All demo scenarios</summary>
           <div className="preset-grid">
             {presets.map((preset, index) => {
               const Icon = [Play, ShieldCheck, Braces][index];
